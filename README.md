@@ -8,7 +8,7 @@ Each level runs **explore → predict → apply → transfer**. Finishing a leve
 
 ## Play
 
-Download one of these and open it in a browser:
+**[Play them online](https://morningstarlv99.github.io/LGS/)**, or download one of these and open it in a browser:
 
 - `games/lgs-starter.html`: taxi fares, average speed, coin flips and a two-switch light. A good first look.
 - `games/lgs-engine-demo.html`: probability, sinusoids, matrices.
@@ -41,7 +41,7 @@ This checks the maths (including 300 random circuits), then plays every level of
 
 ## Put the games online
 
-`npm run site` writes a small website with every game to `_site`. On GitHub, the **Website** workflow publishes it by itself once the repository is public and **Settings → Pages → Source** is set to **GitHub Actions**.
+`npm run site` writes a small website with every game to `_site`. The **Website** workflow publishes it at [morningstarlv99.github.io/LGS](https://morningstarlv99.github.io/LGS/) on every push. In your own copy, set **Settings → Pages → Source** to **GitHub Actions** first.
 
 ## Limits
 
