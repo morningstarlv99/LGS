@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "id": "lgs-engine-demo",
+    "title": "LGS Engine Demo",
+    "demo": true,
+    "engineVersion": "0.4",
+    "generated": "2026-11-12",
+    "sources": [{ "id": "demo", "title": "Engine demo (no source document)" }],
+    "gaps": ["In a real game this section lists background the uploaded material assumes but does not teach."]
+  },
+  "chapters": [
+    { "id": "ch1", "title": "Probability", "levels": ["independence", "normal", "clt"] },
+    { "id": "ch2", "title": "Functions and linear maps", "levels": ["sinusoid", "lintrans"] }
+  ],
+  "concepts": [
+    { "id": "independence", "name": "Independent events", "summary": "When knowing one outcome tells you nothing about another.", "tier": "T4", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": [] },
+    { "id": "normal", "name": "Normal distribution: centre and spread", "summary": "How μ and σ shape the curve, and why area means probability.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": [] },
+    { "id": "clt", "name": "Sample means and the √n law", "summary": "Why averages vary less than single values, and by how much.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": ["normal"] },
+    { "id": "sinusoid", "name": "Sinusoids: amplitude, frequency, phase", "summary": "What each parameter of A·sin(ωx + φ) does to the wave.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": [] },
+    { "id": "lintrans", "name": "Determinant as area scaling", "summary": "What a 2×2 matrix does to the plane, and what its determinant measures.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": [] },
+    { "id": "mgf", "name": "Moment generating functions", "tier": "T5", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": ["normal"], "flagReason": "Demo of a flagged concept. In a real game this row names a formula, diagram or scanned page that could not be read reliably, so no level was made from it." }
+  ],
+  "levels": {
+    "independence": {
+      "explain": "Two events are independent when learning that one happened does not change the probability of the other. In symbols, P(B given A) = P(B), which is the same as P(A and B) = P(A) × P(B).\n\nIndependence is a statement about probabilities, so it has to be checked with numbers. Two events can look unrelated and still be dependent, or look related and still be independent.",
+      "altExplain": "Imagine being told that A happened. If you would not change your bet on B at all, the events are independent. If you would change it even slightly, they are dependent.",
+      "items": [
+        { "id": "i1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "A fair coin has landed heads five times in a row. What is the probability that the next toss is heads?",
+          "options": [
+            { "text": "Exactly 1/2", "correct": true },
+            { "text": "Less than 1/2, because tails is overdue", "misconception": "gambler's fallacy", "feedback": "The coin has no memory of earlier tosses." },
+            { "text": "More than 1/2, because heads is on a streak", "misconception": "streak belief", "feedback": "A fair coin's past tosses do not change the next one." }
+          ],
+          "hint": "Does the coin know what happened on earlier tosses?",
+          "explanation": "Tosses of a fair coin are independent, so the earlier results do not change the next probability. It stays 1/2." },
+        { "id": "i2", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "A and B are independent, with P(A) = 0.3 and P(B) = 0.5. What is P(A and B)?", "answer": 0.15, "tol": 0.001,
+          "hint": "For independent events the probabilities multiply.", "explanation": "P(A and B) = P(A) × P(B) = 0.3 × 0.5 = 0.15." },
+        { "id": "i3", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "A and B are independent, with P(A) = 0.4 and P(B) = 0.25. What is the probability that at least one of them happens?", "answer": 0.55, "tol": 0.001,
+          "hint": "Find the probability that neither happens first.", "explanation": "P(neither) = 0.6 × 0.75 = 0.45, so P(at least one) = 1 − 0.45 = 0.55. Equivalently 0.4 + 0.25 − 0.4 × 0.25." },
+        { "id": "i4", "phase": "transfer", "type": "choice", "difficulty": 2, "prompt": "Two cards are drawn from a standard 52-card deck without putting the first one back. A is the event that the first card is an ace. B is the event that the second card is an ace. Are A and B independent?",
+          "options": [
+            { "text": "No. If the first card is an ace, only 3 aces remain among 51 cards", "correct": true },
+            { "text": "Yes. Before any card is seen, each position is equally likely to hold an ace", "misconception": "equal chances taken as independence", "feedback": "It is true that P(B) = 4/52, but independence asks whether knowing A changes that." },
+            { "text": "Yes. The two draws are separate physical actions", "misconception": "separate actions taken as independence", "feedback": "Separate actions can still share information. Here the first draw changes what is left in the deck." }
+          ],
+          "hint": "Compare P(B) with P(B given A).",
+          "explanation": "P(B) = 4/52, but P(B given A) = 3/51. They differ, so the events are dependent. Drawing with replacement would make them independent." }
+      ]
+    },
+    "normal": {
+      "explain": "A normal distribution is fixed by two numbers. The mean μ says where the curve is centred. The standard deviation σ says how spread out it is.\n\nThe area under the curve between two values is the probability of landing between them, and the total area is always 1. About 68% of values fall within one σ of the mean and about 95% within two σ.",
+      "altExplain": "Treat σ as a ruler. Any value can be described by how many σ it sits from the mean: z = (x − μ) / σ. Two normal curves with different μ and σ give the same probability for the same range of z.",
+      "sim": { "type": "distribution", "title": "Normal curve with an adjustable interval", "config": { "family": "normal", "x": { "min": -10, "max": 10 }, "interval": { "a": -1, "b": 1 } } },
+      "explore": [
+        { "prompt": "Move σ and watch both the width and the height of the curve. Then move μ. Keep an eye on the probability of the shaded interval.",
+          "goals": [
+            { "output": "sigma", "min": 2, "label": "Widen the curve: set σ to 2 or more" },
+            { "output": "mu", "min": 1, "label": "Shift the centre: set μ to 1 or more" }
+          ] }
+      ],
+      "items": [
+        { "id": "n1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "σ is doubled while μ stays the same. What happens to the height of the peak?",
+          "options": [
+            { "text": "It halves", "correct": true },
+            { "text": "It doubles", "misconception": "peak grows with σ", "feedback": "A wider curve cannot also be taller, because the total area has to stay 1." },
+            { "text": "It stays the same", "misconception": "area not conserved", "feedback": "If the curve widened at the same height, the total area would exceed 1." }
+          ],
+          "hint": "The total area under the curve must stay equal to 1.",
+          "explanation": "The peak height is 1 / (σ√(2π)). Doubling σ doubles the width, so the height must halve to keep the area at 1." },
+        { "id": "n2", "phase": "predict", "type": "choice", "difficulty": 2, "prompt": "X is normal with mean 0 and σ = 1. Y is normal with mean 0 and σ = 2. Which is larger: P(−1 ≤ X ≤ 1) or P(−2 ≤ Y ≤ 2)?",
+          "options": [
+            { "text": "They are equal", "correct": true },
+            { "text": "The one for Y, because the interval is wider", "misconception": "ignores σ when comparing intervals", "feedback": "The interval is wider, but so is the curve." },
+            { "text": "The one for X, because its curve is taller", "misconception": "height taken as probability", "feedback": "Probability is area, and the taller curve is also narrower." }
+          ],
+          "hint": "Measure each interval in units of its own σ.",
+          "explanation": "Both intervals run from one σ below the mean to one σ above it, so both probabilities are about 0.683." },
+        { "id": "n3", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "X is normal with mean 50 and standard deviation 10. What is P(40 ≤ X ≤ 60)? Give two decimal places.", "answer": 0.6827, "tol": 0.01,
+          "hint": "How many standard deviations from the mean are 40 and 60?", "explanation": "40 and 60 are one σ either side of the mean, so the probability is about 0.68." },
+        { "id": "n4", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "X is normal with mean 100 and standard deviation 15. What is P(X > 130)? Give three decimal places.", "answer": 0.02275, "tol": 0.003,
+          "hint": "130 is two σ above the mean. About 95% lies within two σ, split evenly between the two tails.", "explanation": "130 is two σ above the mean. About 4.55% lies outside ±2σ, half of it in the upper tail: about 0.023." },
+        { "id": "n5", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "Two classes sit the same exam. Scores in class A are normal with mean 60 and σ = 5. Scores in class B are normal with mean 60 and σ = 15. In which class is a score of 90 or more likelier?",
+          "options": [
+            { "text": "Class B", "correct": true },
+            { "text": "Class A", "misconception": "smaller σ taken as more extreme values", "feedback": "A small σ keeps scores close to 60, so 90 is six σ away." },
+            { "text": "Equally likely, because the means match", "misconception": "ignores spread", "feedback": "The mean alone does not tell you how often values land far from it." }
+          ],
+          "hint": "How many σ above the mean is 90 in each class?",
+          "explanation": "90 is six σ above the mean in class A but only two σ above it in class B, so it is far likelier in class B." },
+        { "id": "n6", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "Keep μ at 0 and the interval at −1 to 1. Choose σ so that half of all values fall inside the interval.",
+          "conditions": [
+            { "output": "mu", "target": 0, "tol": 0.05, "label": "μ is 0" },
+            { "output": "a", "target": -1, "tol": 0.06, "label": "interval starts at −1" },
+            { "output": "b", "target": 1, "tol": 0.06, "label": "interval ends at 1" },
+            { "output": "prob", "target": 0.5, "tol": 0.012, "label": "probability of the interval is 0.50" }
+          ],
+          "hint": "With σ = 1 the interval holds 68%. To hold less, the curve must spread out.",
+          "explanation": "Half the area lies within about 0.674 σ of the mean. For that to be the distance 1, σ must be about 1 / 0.674 ≈ 1.48." },
+        { "id": "n7", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "Bolt diameters are normal with mean 8.00 mm and standard deviation 0.05 mm. Bolts outside 7.90 mm to 8.10 mm are rejected. What fraction is rejected? Give three decimal places.", "answer": 0.0455, "tol": 0.004,
+          "hint": "Express the limits as a number of σ from the mean.", "explanation": "The limits are two σ either side of the mean. About 95.45% falls inside, so about 0.0455 is rejected." }
+      ]
+    },
+    "clt": {
+      "explain": "Take n independent values from a population with mean μ and standard deviation σ, and average them. That average is itself random, but it varies less than a single value: its standard deviation is σ / √n.\n\nAs n grows, the distribution of the average also gets closer to a normal curve, even when the population is skewed. The simulation samples from a skewed population with mean 1 and standard deviation 1.",
+      "altExplain": "In an average, unusually high values are partly cancelled by unusually low ones. More values means more cancelling. The cancelling improves with √n and not with n, so quadrupling the sample only halves the spread.",
+      "sim": { "type": "sampling", "title": "Averages of n values from a skewed population", "config": { "family": "exponential", "values": { "lambda": 1 }, "n": { "value": 2, "min": 1, "max": 100 } } },
+      "explore": [
+        { "prompt": "Draw 500 samples at a small n and look at the shape. Then raise n and draw again. Compare the spread of the sample means with σ / √n each time.",
+          "goals": [
+            { "output": "reps", "min": 500, "label": "Draw at least 500 samples" },
+            { "output": "n", "min": 30, "label": "Raise the sample size to 30 or more" }
+          ] }
+      ],
+      "items": [
+        { "id": "c1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "The sample size goes from 25 to 100. What happens to the standard deviation of the sample mean?",
+          "options": [
+            { "text": "It halves", "correct": true },
+            { "text": "It falls to a quarter", "misconception": "spread scaled by n instead of √n", "feedback": "The spread falls with the square root of n." },
+            { "text": "It stays the same", "misconception": "sample size has no effect on spread", "feedback": "Larger samples give steadier averages." }
+          ],
+          "hint": "The spread is σ / √n. What happens to √n?",
+          "explanation": "√100 / √25 = 10 / 5 = 2, so the standard deviation of the mean is divided by 2." },
+        { "id": "c2", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "A population has standard deviation 12. What is the standard deviation of the mean of 36 values?", "answer": 2, "tol": 0.01,
+          "hint": "Divide σ by √n.", "explanation": "12 / √36 = 12 / 6 = 2." },
+        { "id": "c3", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "A population has standard deviation 20. What is the smallest sample size for which the standard deviation of the sample mean is 2.5 or less?", "answer": 64, "tol": 0,
+          "hint": "Solve 20 / √n = 2.5 for n.", "explanation": "√n = 20 / 2.5 = 8, so n = 64." },
+        { "id": "c4", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "Waiting times at a clinic are strongly skewed: most are short, a few are very long. Each day the manager records the average of 50 waiting times. What will a histogram of many daily averages look like?",
+          "options": [
+            { "text": "Roughly bell-shaped", "correct": true },
+            { "text": "Skewed like the individual waiting times", "misconception": "averages keep the population's shape", "feedback": "Averaging many values smooths out the skew." },
+            { "text": "Flat, because every average is equally likely", "misconception": "averages spread evenly", "feedback": "Averages bunch around the population mean." }
+          ],
+          "hint": "Think about what you saw in the simulation at n = 30 or more.",
+          "explanation": "With 50 values per average, the distribution of the average is close to normal even though single waiting times are skewed." },
+        { "id": "c5", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "The population here has standard deviation 1. Choose a sample size that makes the standard deviation of the sample mean 0.2, then draw at least 500 samples to confirm it.",
+          "conditions": [
+            { "output": "theoreticalSE", "target": 0.2, "tol": 0.001, "label": "σ / √n equals 0.2" },
+            { "output": "reps", "min": 500, "label": "at least 500 samples drawn" },
+            { "output": "sdOfMeans", "target": 0.2, "tol": 0.03, "label": "observed spread of sample means is close to 0.2" }
+          ],
+          "hint": "Solve 1 / √n = 0.2.", "explanation": "√n = 1 / 0.2 = 5, so n = 25. The observed spread of the sample means then settles near 0.2." },
+        { "id": "c6", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "A survey of 600 people estimates a percentage with a standard error of 4 percentage points. How many people are needed to bring the standard error down to 2 percentage points?", "answer": 2400, "tol": 0,
+          "hint": "Halving the standard error requires multiplying √n by 2.", "explanation": "Standard error falls with √n. Halving it needs four times the sample: 4 × 600 = 2400." }
+      ]
+    },
+    "sinusoid": {
+      "explain": "The curve y = A·sin(ωx + φ) has three controls. A is the amplitude, the height of each peak. ω is the angular frequency, which sets how fast the wave repeats: one full cycle takes a distance of 2π / ω along x. φ is the phase, which slides the wave left or right.",
+      "altExplain": "Picture a point going round a circle of radius A. Its height is the sine wave. ω is how fast the point turns and φ is the angle at which it starts.",
+      "sim": { "type": "paramPlot", "title": "y = A·sin(ωx + φ), with a dashed target curve", "config": {
+        "expr": "A*sin(w*x+p)", "reference": "2*sin(2*x)",
+        "x": { "min": 0, "max": 6.2832, "label": "x (radians)" }, "y": { "min": -3.2, "max": 3.2, "label": "y" },
+        "params": [
+          { "name": "A", "label": "amplitude A", "min": 0.5, "max": 3, "step": 0.1, "value": 1 },
+          { "name": "w", "label": "angular frequency ω", "min": 0.5, "max": 4, "step": 0.1, "value": 1 },
+          { "name": "p", "label": "phase φ (radians)", "min": -3.14, "max": 3.14, "step": 0.01, "value": 0 }
+        ],
+        "readouts": [
+          { "name": "period", "label": "period 2π / ω", "expr": "2*pi/w" },
+          { "name": "y0", "label": "value at x = 0", "expr": "A*sin(p)" }
+        ] } },
+      "explore": [
+        { "prompt": "Change one slider at a time and see what it does to the solid curve. Then make the solid curve sit exactly on the dashed one.",
+          "goals": [
+            { "output": "A", "target": 2, "tol": 0.05, "label": "Match the dashed curve's amplitude" },
+            { "output": "period", "target": 3.1416, "tol": 0.09, "label": "Match the dashed curve's period" }
+          ] }
+      ],
+      "items": [
+        { "id": "s1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "ω is doubled. What happens to the period?",
+          "options": [
+            { "text": "It halves", "correct": true },
+            { "text": "It doubles", "misconception": "period taken as proportional to ω", "feedback": "A faster wave completes each cycle in less distance." },
+            { "text": "It stays the same", "misconception": "ω confused with amplitude", "feedback": "ω controls how quickly the wave repeats." }
+          ],
+          "hint": "The period is 2π / ω.", "explanation": "Period = 2π / ω, so doubling ω halves the period." },
+        { "id": "s2", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "What is the period of y = 3·sin(4x)? You can type an expression such as pi/3.", "answer": 1.5707963, "tol": 0.01,
+          "hint": "Use 2π / ω with ω = 4.", "explanation": "Period = 2π / 4 = π / 2 ≈ 1.571. The amplitude 3 does not affect it." },
+        { "id": "s3", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "y = 2·sin(3x + φ) has a peak at x = 0. What is the smallest positive φ? You can type an expression such as pi/3.", "answer": 1.5707963, "tol": 0.01,
+          "hint": "Sine reaches its peak when its input is π / 2.", "explanation": "At x = 0 the input to sine is φ. Sine peaks at π / 2, so φ = π / 2 ≈ 1.571." },
+        { "id": "s4", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "Build this signal: it completes exactly two cycles between x = 0 and x = 2π, its peaks reach 1.5, and it starts at a peak when x = 0.",
+          "conditions": [
+            { "output": "w", "target": 2, "tol": 0.05, "label": "two full cycles across the plot" },
+            { "output": "A", "target": 1.5, "tol": 0.05, "label": "peaks reach 1.5" },
+            { "output": "y0", "target": 1.5, "tol": 0.02, "label": "value at x = 0 is the peak, 1.5" }
+          ],
+          "hint": "Two cycles in 2π means a period of π. Starting at a peak fixes the phase.", "explanation": "Period π gives ω = 2. Amplitude is 1.5. Starting at a peak needs sin(φ) = 1, so φ = π / 2 ≈ 1.57." },
+        { "id": "s5", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "A mains voltage is v(t) = 325·sin(100π·t) volts, with t in seconds. What is its frequency in hertz?", "answer": 50, "tol": 0.01, "unit": "Hz",
+          "hint": "Frequency is cycles per second: ω / 2π.", "explanation": "ω = 100π radians per second, so the frequency is 100π / 2π = 50 Hz." }
+      ]
+    },
+    "lintrans": {
+      "explain": "A 2×2 matrix moves every point of the plane. Its first column is where the point (1, 0) lands and its second column is where (0, 1) lands. The unit square becomes a parallelogram spanned by those two columns.\n\nThe determinant ad − bc is the factor by which every area is multiplied. A negative determinant means the plane has been flipped over. A determinant of zero means the plane has been squashed onto a line.",
+      "altExplain": "Think of the plane as a rubber sheet with a grid drawn on it. The matrix stretches and shears the sheet evenly. The determinant tells you how much one grid cell has grown or shrunk, and its sign tells you whether the sheet has been turned face down.",
+      "sim": { "type": "matrix2d", "title": "What the matrix [a b; c d] does to the unit square", "config": {} },
+      "explore": [
+        { "prompt": "The dashed square is the original unit square and the shaded shape is its image. Move the four entries and watch the determinant.",
+          "goals": [
+            { "output": "det", "max": -0.1, "label": "Flip the square over (make the determinant negative)" },
+            { "output": "area", "max": 0.05, "label": "Squash the square onto a line (determinant 0)" }
+          ] }
+      ],
+      "items": [
+        { "id": "l1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "The matrix has a = 2, d = 3 and b = c = 0. What is the area of the image of the unit square?",
+          "options": [
+            { "text": "6", "correct": true },
+            { "text": "5", "misconception": "adds the scale factors", "feedback": "Stretching by 2 one way and 3 the other multiplies the area." },
+            { "text": "1", "misconception": "area assumed unchanged", "feedback": "The square is stretched in both directions." }
+          ],
+          "hint": "The square becomes a 2 by 3 rectangle.", "explanation": "The image is a 2 by 3 rectangle with area 6, which equals the determinant 2 × 3 − 0 × 0." },
+        { "id": "l2", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "What is the determinant of the matrix with rows (3, 1) and (2, 4)?", "answer": 10, "tol": 0.001,
+          "hint": "Use ad − bc.", "explanation": "3 × 4 − 1 × 2 = 10." },
+        { "id": "l3", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "The matrix with rows (1, 2) and (3, k) squashes the plane onto a line. What is k?", "answer": 6, "tol": 0.001,
+          "hint": "Squashing onto a line means the determinant is 0.", "explanation": "1 × k − 2 × 3 = 0 gives k = 6. The second row is then 3 times the first." },
+        { "id": "l4", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "Set a = 2 and d = 2. Then choose positive values of b and c so that the plane is squashed onto a line.",
+          "conditions": [
+            { "output": "a", "target": 2, "tol": 0.01, "label": "a is 2" },
+            { "output": "d", "target": 2, "tol": 0.01, "label": "d is 2" },
+            { "output": "b", "min": 0.1, "label": "b is positive" },
+            { "output": "c", "min": 0.1, "label": "c is positive" },
+            { "output": "det", "target": 0, "tol": 0.06, "label": "determinant is 0" }
+          ],
+          "hint": "You need ad − bc = 0, so bc must equal 4.", "explanation": "With a = d = 2, the determinant is 4 − bc. Any positive pair with bc = 4 works, such as b = 2 and c = 2." },
+        { "id": "l5", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "Transformation T has determinant 3 and transformation S has determinant −2. A region of area 5 is sent through T and then through S. What is the area of the result?", "answer": 30, "tol": 0.001,
+          "hint": "Each transformation multiplies areas by the size of its determinant.", "explanation": "Areas are multiplied by |3| and then by |−2|: 5 × 3 × 2 = 30. The negative sign only records the flip." }
+      ]
+    }
+  }
+}

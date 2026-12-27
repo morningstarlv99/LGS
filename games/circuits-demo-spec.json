@@ -1,0 +1,476 @@
+{
+  "meta": {
+    "id": "lgs-circuits-demo",
+    "title": "LGS Circuits Demo",
+    "demo": true,
+    "engineVersion": "0.4",
+    "generated": "2026-11-29",
+    "sources": [{ "id": "demo", "title": "Engine demo (standard circuit theory, no source document)" }],
+    "gaps": [
+      "Sources and wires are ideal: no internal resistance unless a question says otherwise.",
+      "Boolean notation: A·B or A AND B, A + B or A OR B, A' or NOT A."
+    ]
+  },
+  "chapters": [
+    { "id": "ch1", "title": "DC circuits", "levels": ["kclkvl", "superposition", "thevenin", "stardelta"] },
+    { "id": "ch2", "title": "Digital logic", "levels": ["gates"] }
+  ],
+  "concepts": [
+    { "id": "kclkvl", "name": "Ohm's law, KCL and KVL", "summary": "How current divides at a node and voltage divides round a loop.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": [] },
+    { "id": "superposition", "name": "Superposition", "summary": "Finding each source's share of the response, one source at a time.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": ["kclkvl"] },
+    { "id": "thevenin", "name": "Thévenin, Norton and maximum power", "summary": "Replacing a network by one source and one resistor, then matching the load.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": ["superposition"] },
+    { "id": "stardelta", "name": "Star–delta conversion", "summary": "Swapping a triangle of resistors for an equivalent star.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": ["kclkvl"] },
+    { "id": "gates", "name": "Logic gates and De Morgan's laws", "summary": "What each gate does, and building one function out of others.", "tier": "T1", "provenance": "external", "source": { "doc": "Engine demo", "loc": "no source" }, "prereqs": [] }
+  ],
+  "levels": {
+    "kclkvl": {
+      "explain": "Ohm's law ties a resistor's voltage to its current: V = I·R. Kirchhoff's current law (KCL) says the current flowing into a node equals the current flowing out, because charge cannot pile up at a junction. Kirchhoff's voltage law (KVL) says the voltages around any closed loop add up to zero, because a charge that goes round a loop ends where it started.\n\nHere R2 and R3 are in parallel: they share the same voltage and split the current, the smaller resistance taking the larger share. That pair is in series with R1, so the supply voltage divides between R1 and the pair.",
+      "altExplain": "Think of voltage as height and current as water flow. The source lifts the water 12 m. Every path back down to ground loses exactly those 12 m (KVL), and at every junction the flow in equals the flow out (KCL). A resistor is a narrow pipe: the steeper the drop across it, the more flows through it (Ohm's law).",
+      "sim": { "type": "circuit", "title": "Series–parallel circuit with live currents", "config": {
+        "ground": "g",
+        "nodes": {
+          "a": { "at": [0, 0], "labelAt": "n" },
+          "b": { "at": [2, 0], "labelAt": "n", "wires": [[[2, 0], [4, 0]]] },
+          "g": { "at": [2, 2], "wires": [[[0, 2], [4, 2]]] }
+        },
+        "elements": [
+          { "id": "V1", "type": "V", "plus": "a", "minus": "g", "value": 12, "draw": [[0, 0], [0, 2]] },
+          { "id": "R1", "type": "R", "a": "a", "b": "b", "value": 4 },
+          { "id": "R2", "type": "R", "a": "b", "b": "g", "value": 6, "draw": [[2, 0], [2, 2]] },
+          { "id": "R3", "type": "R", "a": "b", "b": "g", "value": 12, "draw": [[4, 0], [4, 2]] }
+        ],
+        "adjust": [
+          { "id": "V1", "min": 0, "max": 24, "step": 0.5 },
+          { "id": "R1", "min": 1, "max": 20, "step": 0.5 },
+          { "id": "R3", "min": 1, "max": 30, "step": 0.5 }
+        ],
+        "readouts": [
+          { "name": "VR1", "label": "voltage across R1", "expr": "V_a - V_b", "unit": "V" },
+          { "name": "VR2", "label": "voltage across R2 and R3", "expr": "V_b - V_g", "unit": "V" },
+          { "name": "Pdel", "label": "power delivered by V1", "expr": "-P_V1", "unit": "W" },
+          { "name": "kcl", "label": "KCL at b: current in − current out", "expr": "I_R1 - I_R2 - I_R3", "unit": "A" },
+          { "name": "kvl", "label": "KVL round V1, R1, R2: sum of voltages", "expr": "V1 - (V_a - V_b) - (V_b - V_g)", "unit": "V" },
+          { "name": "r32", "expr": "I_R3 / I_R2", "show": false },
+          { "name": "d32", "expr": "I_R3 - I_R2", "show": false }
+        ],
+        "checks": [
+          { "output": "V_b", "expect": 6 },
+          { "output": "I_R1", "expect": 1.5 },
+          { "output": "r32", "expect": 2, "set": { "R3": 3, "R1": 6 } },
+          { "output": "Pdel", "expect": 18, "set": { "R3": 3, "R1": 6 } }
+        ]
+      } },
+      "explore": [
+        { "prompt": "Move the sliders and watch the currents on the diagram. The last two readouts are Kirchhoff's laws: check that they stay at zero whatever you do.",
+          "goals": [
+            { "output": "I_R1", "target": 2, "tol": 0.01, "label": "Make the current through R1 exactly 2 A" },
+            { "output": "d32", "min": 0.0001, "label": "Make R3 carry more current than R2" }
+          ] }
+      ],
+      "items": [
+        { "id": "k1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "R3 is made much larger, close to disconnecting it. What happens to the voltage at node b?",
+          "options": [
+            { "text": "It rises", "correct": true },
+            { "text": "It falls", "misconception": "less load taken as less voltage", "feedback": "Removing a parallel path makes the pair below node b harder to push current through." },
+            { "text": "It stays at 6 V", "misconception": "node voltage fixed by one resistor", "feedback": "The voltage at b depends on how the supply divides between R1 and everything below b." }
+          ],
+          "hint": "What happens to the combined resistance of R2 and R3 when R3 grows?",
+          "explanation": "R2 ∥ R3 rises from 4 Ω towards R2's 6 Ω, so node b takes a bigger share of the 12 V. With R3 removed entirely, V_b = 12 × 6 / (4 + 6) = 7.2 V." },
+        { "id": "k2", "phase": "predict", "type": "choice", "difficulty": 2, "prompt": "Every resistance is doubled while V1 stays at 12 V. What happens?",
+          "options": [
+            { "text": "V_b stays the same and the source current halves", "correct": true },
+            { "text": "V_b and the source current both halve", "misconception": "node voltage scales with resistance", "feedback": "Node voltages depend on ratios of resistances, and the ratios have not changed." },
+            { "text": "V_b doubles and the source current stays the same", "misconception": "voltage taken as proportional to resistance with fixed current", "feedback": "The source fixes the voltage, so larger resistances mean less current." }
+          ],
+          "hint": "Which quantities depend only on ratios of resistances?",
+          "explanation": "The voltage divides in proportion to resistance, and every ratio is unchanged, so V_b stays 6 V. The total resistance doubles from 8 Ω to 16 Ω, so the current halves from 1.5 A to 0.75 A." },
+        { "id": "k3", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "In the starting circuit (V1 = 12 V, R1 = 4 Ω, R2 = 6 Ω, R3 = 12 Ω), how much power does R3 absorb?", "answer": 3, "tol": 0.01, "unit": "W",
+          "hint": "Find the voltage across R3 first, then use P = V² / R.", "explanation": "R2 ∥ R3 = 4 Ω, so V_b = 12 × 4 / 8 = 6 V. P = 6² / 12 = 3 W." },
+        { "id": "k4", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "Currents of 3 A and 1.5 A flow into a node. One branch carries 2 A out of it. What current flows out through the only other branch?", "answer": 2.5, "tol": 0.001, "unit": "A",
+          "hint": "Total in equals total out.", "explanation": "KCL: 3 + 1.5 = 2 + I, so I = 2.5 A." },
+        { "id": "k5", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "Keep V1 = 12 V, R1 = 4 Ω and R2 = 6 Ω. What value of R3 makes the voltage at node b exactly 4 V?", "answer": 3, "tol": 0.01, "unit": "Ω",
+          "hint": "If V_b = 4 V, then R1 drops 8 V. What must R2 ∥ R3 be?", "explanation": "R1 drops 8 V, so the current is 2 A and R2 ∥ R3 = 4 / 2 = 2 Ω. Then 6·R3 / (6 + R3) = 2 gives R3 = 3 Ω." },
+        { "id": "k6", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "An ideal 12 V supply feeds two lamps connected in parallel. One lamp burns out and becomes an open circuit. What happens to the current through the other lamp?",
+          "options": [
+            { "text": "It does not change", "correct": true },
+            { "text": "It doubles, because it now takes the other lamp's share", "misconception": "parallel branches share a fixed current", "feedback": "An ideal voltage source fixes the voltage, not the total current." },
+            { "text": "It halves", "misconception": "parallel branches in series", "feedback": "Each parallel branch sees the full supply voltage on its own." }
+          ],
+          "hint": "What voltage does the surviving lamp see before and after?",
+          "explanation": "Parallel branches each sit across the full 12 V. The surviving lamp still has 12 V across it, so by Ohm's law its current is unchanged. With a real supply, which has some internal resistance, it would rise very slightly." },
+        { "id": "k7", "phase": "transfer", "type": "numeric", "difficulty": 2, "prompt": "A 9 V battery drives a 1 kΩ resistor in series with two 2 kΩ resistors connected in parallel. Treating the battery as ideal, what current does it supply, in mA?", "answer": 4.5, "tol": 0.01, "unit": "mA",
+          "hint": "Two equal resistors in parallel give half of one.", "explanation": "2 kΩ ∥ 2 kΩ = 1 kΩ, so the total is 2 kΩ and I = 9 V / 2 kΩ = 4.5 mA." },
+        { "id": "k8", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "Set the circuit so that V1 delivers exactly 18 W and R3 carries exactly twice the current of R2.",
+          "conditions": [
+            { "output": "r32", "target": 2, "tol": 0.02, "label": "R3 carries twice the current of R2" },
+            { "output": "Pdel", "target": 18, "tol": 0.1, "label": "V1 delivers 18 W" }
+          ],
+          "hint": "Parallel resistors share one voltage, so twice the current needs half the resistance. Then use P = V² / R_total.",
+          "explanation": "R3 = R2 / 2 = 3 Ω makes R2 ∥ R3 = 2 Ω. The power is V1² / (R1 + 2), so V1 = 12 V with R1 = 6 Ω gives 144 / 8 = 18 W. Other pairs work too, such as V1 = 9 V with R1 = 2.5 Ω." },
+        { "id": "k9", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "A 24 V supply feeds R1 = 2 Ω in series with a parallel pair: R2 = 12 Ω and an unknown R3. The current through R2 is 1 A. Find R3.", "answer": 2.4, "tol": 0.01, "unit": "Ω",
+          "hint": "The current through R2 tells you the voltage across the pair. Work back to the total current.",
+          "explanation": "1 A through 12 Ω puts 12 V across the pair, leaving 12 V across R1, so the total current is 12 / 2 = 6 A. R3 carries 6 − 1 = 5 A at 12 V, so R3 = 12 / 5 = 2.4 Ω." }
+      ]
+    },
+    "superposition": {
+      "explain": "In a circuit built from resistors and independent sources, every voltage and current is the sum of the contributions from each source acting alone. To find one source's contribution, switch every other source off: a voltage source becomes a short circuit (0 V) and a current source becomes an open circuit (0 A).\n\nSuperposition works for voltages and currents because the circuit equations are linear. It does not work for power, which depends on the square of the current.",
+      "altExplain": "Give each source its own volume knob. Turning one knob changes every current by an amount that does not depend on where the other knobs are set, so each knob's effect can be measured separately and added. Power is different: doubling a current quadruples the power, so power contributions do not simply add.",
+      "sim": { "type": "circuit", "title": "Two sources acting on one network", "config": {
+        "ground": "g",
+        "nodes": {
+          "a": { "at": [0, 0], "labelAt": "n" },
+          "b": { "at": [2, 0], "labelAt": "n", "wires": [[[2, 0], [4, 0]]] },
+          "g": { "at": [2, 2], "wires": [[[0, 2], [4, 2]]] }
+        },
+        "elements": [
+          { "id": "V1", "type": "V", "plus": "a", "minus": "g", "value": 12, "draw": [[0, 0], [0, 2]] },
+          { "id": "R1", "type": "R", "a": "a", "b": "b", "value": 6 },
+          { "id": "R2", "type": "R", "a": "b", "b": "g", "value": 3, "draw": [[2, 0], [2, 2]] },
+          { "id": "I1", "type": "I", "from": "g", "to": "b", "value": 2, "draw": [[4, 2], [4, 0]] }
+        ],
+        "adjust": [{ "id": "V1", "min": -24, "max": 24, "step": 0.5 }],
+        "toggles": [{ "id": "V1", "label": "V1" }, { "id": "I1", "label": "I1" }],
+        "readouts": [
+          { "name": "Vb", "label": "voltage at b", "expr": "V_b", "unit": "V" },
+          { "name": "I2", "label": "current through R2", "expr": "I_R2", "unit": "A" },
+          { "name": "P2", "label": "power in R2", "expr": "P_R2", "unit": "W" },
+          { "name": "onlyV1", "expr": "on_V1 * (1 - on_I1)", "show": false },
+          { "name": "onlyI1", "expr": "on_I1 * (1 - on_V1)", "show": false }
+        ],
+        "checks": [
+          { "output": "V_b", "expect": 8 },
+          { "output": "V_b", "expect": 4, "off": ["I1"] },
+          { "output": "V_b", "expect": 4, "off": ["V1"] },
+          { "output": "V_b", "expect": 0, "set": { "V1": -12 } }
+        ]
+      } },
+      "explore": [
+        { "prompt": "Use the V1 and I1 buttons to let one source act at a time. Note V_b each time, then switch both back on and compare.",
+          "goals": [
+            { "output": "onlyV1", "target": 1, "label": "Switch I1 off so that only V1 acts" },
+            { "output": "onlyI1", "target": 1, "label": "Switch V1 off so that only I1 acts" }
+          ] }
+      ],
+      "items": [
+        { "id": "s1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "To find V1's contribution by superposition, I1 is switched off. What takes its place in the circuit?",
+          "options": [
+            { "text": "An open circuit (a gap)", "correct": true },
+            { "text": "A short circuit (a wire)", "misconception": "switched-off current source taken as a short", "feedback": "A wire would let current flow. A current source set to 0 A lets none through." },
+            { "text": "A resistor equal to R2", "misconception": "switched-off source replaced by a resistor", "feedback": "An ideal source has no resistance of its own to leave behind." }
+          ],
+          "hint": "A current source set to 0 A carries no current, whatever the voltage across it.",
+          "explanation": "A current source at 0 A passes no current, exactly like a gap. A voltage source at 0 V forces zero voltage across itself, exactly like a wire." },
+        { "id": "s2", "phase": "predict", "type": "choice", "difficulty": 2, "prompt": "V1 alone makes R2 absorb 5.33 W, and I1 alone also makes R2 absorb 5.33 W. With both sources on, R2 absorbs:",
+          "options": [
+            { "text": "More than 10.67 W", "correct": true },
+            { "text": "Exactly 10.67 W", "misconception": "superposition applied to power", "feedback": "Contributions to current add. Power goes with current squared, so it does not." },
+            { "text": "Less than 10.67 W", "misconception": "sources taken to work against each other", "feedback": "Here both sources push current the same way through R2." }
+          ],
+          "hint": "Add the currents first, then find the power.",
+          "explanation": "Each source alone drives 4/3 A through R2, so together they drive 8/3 A. Power is I²R = (8/3)² × 3 = 21.3 W: four times each partial power, not twice." },
+        { "id": "s3", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "With V1 switched off, what resistance does I1 see between node b and ground?", "answer": 2, "tol": 0.01, "unit": "Ω",
+          "hint": "A switched-off voltage source becomes a wire. Where does that leave R1?",
+          "explanation": "With V1 replaced by a wire, R1 runs from b to ground, in parallel with R2: 6 ∥ 3 = 2 Ω. That is why I1 alone gives V_b = 2 A × 2 Ω = 4 V." },
+        { "id": "s4", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "Suppose I1 were 5 A instead of 2 A, with V1 still 12 V. What would the voltage at node b be?", "answer": 14, "tol": 0.01, "unit": "V",
+          "hint": "V1's contribution does not depend on I1. I1's contribution is proportional to I1.",
+          "explanation": "V1 alone gives 12 × 3 / 9 = 4 V. I1 alone gives 5 A × (6 ∥ 3) = 5 × 2 = 10 V. Together V_b = 14 V." },
+        { "id": "s5", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "Which of these circuits can superposition be used on?",
+          "options": [
+            { "text": "Any circuit built from resistors and independent sources", "correct": true },
+            { "text": "A circuit containing a diode", "misconception": "superposition applied to non-linear parts", "feedback": "A diode's current is not proportional to its voltage, so contributions do not add." },
+            { "text": "Only circuits with exactly two sources", "misconception": "method limited to two sources", "feedback": "The method works for any number of sources, one at a time." }
+          ],
+          "hint": "Superposition needs every response to be proportional to the source causing it.",
+          "explanation": "Superposition relies on linearity. Resistors and independent sources are linear; diodes and transistors are not." },
+        { "id": "s6", "phase": "transfer", "type": "numeric", "difficulty": 2, "prompt": "Two sources act on a 10 Ω load. Acting alone, source A drives 0.3 A through the load. Acting alone, source B drives 0.5 A through it in the opposite direction. How much power does the load absorb when both act together?", "answer": 0.4, "tol": 0.005, "unit": "W",
+          "hint": "Add the currents with their directions, then find the power.",
+          "explanation": "The currents oppose, so the net current is 0.5 − 0.3 = 0.2 A. P = 0.2² × 10 = 0.4 W. Adding the two separate powers (0.9 W + 2.5 W) would be wrong." },
+        { "id": "s7", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "With both sources switched on, set V1 so that node b sits at exactly 0 V.",
+          "conditions": [
+            { "output": "on_V1", "target": 1, "label": "V1 is on" },
+            { "output": "on_I1", "target": 1, "label": "I1 is on" },
+            { "output": "V_b", "target": 0, "tol": 0.02, "label": "voltage at b is 0 V" }
+          ],
+          "hint": "I1 alone lifts node b by 4 V. V1 alone contributes V1 × 3 / 9.",
+          "explanation": "V1's contribution must cancel I1's 4 V: V1 × 3 / 9 = −4, so V1 = −12 V." },
+        { "id": "s8", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "A 6 V source in series with 2 Ω feeds node x. A 4 Ω resistor connects x to ground, and a 1.5 A current source pushes current from ground into x. Find the voltage at x.", "answer": 6, "tol": 0.01, "unit": "V",
+          "hint": "Find each source's share separately. With the voltage source off, the 2 Ω and 4 Ω are in parallel.",
+          "explanation": "Voltage source alone: 6 × 4 / 6 = 4 V. Current source alone: 1.5 × (2 ∥ 4) = 1.5 × 4/3 = 2 V. Together V_x = 6 V." }
+      ]
+    },
+    "thevenin": {
+      "explain": "Seen from two terminals, any network of resistors and sources behaves exactly like one voltage source V_th in series with one resistance R_th (Thévenin's theorem), or like a current source I_N in parallel with R_th (Norton's theorem), where I_N = V_th / R_th.\n\nV_th is the voltage across the terminals with the load removed. R_th is the resistance between the terminals with every independent source switched off. A load draws the most power when its resistance equals R_th, and that power is V_th² / (4·R_th).",
+      "altExplain": "The load cannot see inside the box. All it notices is how the terminal voltage sags as it draws more current. Two numbers describe that sag completely: the voltage with nothing connected (V_th) and the volts lost per amp drawn (R_th). Turning V_th in series with R_th into I_N in parallel with R_th is a source transformation: both give the same voltage and current for every load.",
+      "sim": { "type": "circuit", "title": "A network feeding the load RL", "config": {
+        "ground": "g",
+        "nodes": {
+          "a": { "at": [0, 0], "labelAt": "n" },
+          "b": { "at": [2, 0], "labelAt": "n" },
+          "c": { "at": [4, 0], "labelAt": "n" },
+          "g": { "at": [2, 2], "wires": [[[0, 2], [4, 2]]] }
+        },
+        "elements": [
+          { "id": "V1", "type": "V", "plus": "a", "minus": "g", "value": 18, "draw": [[0, 0], [0, 2]] },
+          { "id": "R1", "type": "R", "a": "a", "b": "b", "value": 6 },
+          { "id": "R2", "type": "R", "a": "b", "b": "g", "value": 3, "draw": [[2, 0], [2, 2]] },
+          { "id": "R3", "type": "R", "a": "b", "b": "c", "value": 2 },
+          { "id": "RL", "type": "R", "a": "c", "b": "g", "value": 10, "draw": [[4, 0], [4, 2]] }
+        ],
+        "adjust": [
+          { "id": "RL", "min": 0.5, "max": 20, "step": 0.1 },
+          { "id": "V1", "min": 0, "max": 30, "step": 0.5 }
+        ],
+        "toggles": [{ "id": "RL", "label": "Load RL" }],
+        "thevenin": { "a": "c", "b": "g", "exclude": ["RL"], "show": false },
+        "readouts": [
+          { "name": "VL", "label": "voltage across RL", "expr": "V_c - V_g", "unit": "V" },
+          { "name": "IL", "label": "current through RL", "expr": "I_RL", "unit": "A" },
+          { "name": "PL", "label": "power in RL", "expr": "P_RL", "unit": "W" },
+          { "name": "eff", "expr": "P_RL / Pmax", "show": false }
+        ],
+        "checks": [
+          { "output": "Vth", "expect": 6 },
+          { "output": "Rth", "expect": 4 },
+          { "output": "In", "expect": 1.5 },
+          { "output": "Pmax", "expect": 2.25 },
+          { "output": "V_c", "expect": 6, "off": ["RL"] },
+          { "output": "Pmax", "expect": 4, "set": { "V1": 24 } },
+          { "output": "eff", "expect": 1, "set": { "V1": 24, "RL": 4 } }
+        ]
+      } },
+      "explore": [
+        { "prompt": "First disconnect the load and read the voltage it leaves behind. Then reconnect it and hunt for the load resistance that draws the most power. Those two experiments measure V_th and R_th.",
+          "goals": [
+            { "output": "on_RL", "target": 0, "label": "Disconnect RL and read the open-circuit voltage at c" },
+            { "output": "eff", "min": 0.999, "label": "Reconnect RL and find the load that draws the most power" }
+          ] }
+      ],
+      "items": [
+        { "id": "t1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "RL is doubled from 4 Ω to 8 Ω. What happens to the power RL absorbs?",
+          "options": [
+            { "text": "It falls", "correct": true },
+            { "text": "It doubles, because P = I²R", "misconception": "ignores the drop in current", "feedback": "A larger load also draws less current, and current counts squared." },
+            { "text": "It halves", "misconception": "power taken as inversely proportional to load", "feedback": "The fall is much smaller than that. Work it out from V_th and R_th." }
+          ],
+          "hint": "4 Ω is the load that draws the most power from this network.",
+          "explanation": "P = V_th² · RL / (R_th + RL)². At 4 Ω: 36 × 4 / 64 = 2.25 W. At 8 Ω: 36 × 8 / 144 = 2 W. The current falls from 0.75 A to 0.5 A, which outweighs the larger resistance." },
+        { "id": "t2", "phase": "predict", "type": "choice", "difficulty": 2, "prompt": "How is the Thévenin resistance seen by RL found?",
+          "options": [
+            { "text": "Remove RL, switch every independent source off, and find the resistance between c and ground", "correct": true },
+            { "text": "Add up every resistance in the circuit", "misconception": "Thévenin resistance taken as a series sum", "feedback": "Some resistors are in parallel as seen from the load terminals." },
+            { "text": "Divide V_th by the current through RL while RL is connected", "misconception": "uses the loaded current", "feedback": "V_th divided by the short-circuit current gives R_th, not the current through a load." }
+          ],
+          "hint": "R_th describes the network alone, with its sources turned off.",
+          "explanation": "With V1 replaced by a wire, R1 and R2 are in parallel (2 Ω), in series with R3 (2 Ω), so R_th = 4 Ω." },
+        { "id": "t3", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "What is R_th, the Thévenin resistance seen by RL between c and ground?", "answer": 4, "tol": 0.01, "unit": "Ω",
+          "hint": "Replace V1 by a wire, then combine R1, R2 and R3 as seen from c.", "explanation": "R1 ∥ R2 = 6 ∥ 3 = 2 Ω, plus R3 = 2 Ω in series: R_th = 4 Ω. The load that draws the most power in the simulation has the same value." },
+        { "id": "t4", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "Find the Norton current I_N: the current that would flow through a wire connected directly from c to ground.", "answer": 1.5, "tol": 0.01, "unit": "A",
+          "hint": "I_N = V_th / R_th. Find V_th with the load disconnected.", "explanation": "V_th = 18 × 3 / 9 = 6 V and R_th = 4 Ω, so I_N = 6 / 4 = 1.5 A." },
+        { "id": "t5", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "R1 is changed from 6 Ω to 3 Ω, with everything else as at the start. What is the new R_th?", "answer": 3.5, "tol": 0.01, "unit": "Ω",
+          "hint": "Only the parallel pair changes.", "explanation": "R1 ∥ R2 = 3 ∥ 3 = 1.5 Ω, plus R3 = 2 Ω: R_th = 3.5 Ω." },
+        { "id": "t6", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "A battery behaves like a 5 V source with 0.5 Ω of internal resistance. Which load resistance draws the most power from it?",
+          "options": [
+            { "text": "0.5 Ω", "correct": true },
+            { "text": "0 Ω (a short circuit), because the current is largest", "misconception": "most current taken as most power", "feedback": "A short draws the most current but has no voltage across it, so it absorbs no power." },
+            { "text": "A very large resistance, because the voltage is largest", "misconception": "most voltage taken as most power", "feedback": "A huge load has nearly the full 5 V but almost no current." }
+          ],
+          "hint": "Match the load to the source's internal resistance.",
+          "explanation": "Maximum power transfer happens at RL = R_th = 0.5 Ω, giving 5² / (4 × 0.5) = 12.5 W. The battery wastes as much power inside as it delivers, which is why maximum power is not maximum efficiency." },
+        { "id": "t7", "phase": "transfer", "type": "numeric", "difficulty": 2, "prompt": "At its operating point a solar panel is equivalent to 20 V in series with 5 Ω. What is the most power it can deliver to a resistive load?", "answer": 20, "tol": 0.01, "unit": "W",
+          "hint": "P_max = V_th² / (4·R_th).", "explanation": "P_max = 20² / (4 × 5) = 400 / 20 = 20 W, with a 5 Ω load." },
+        { "id": "t8", "phase": "transfer", "type": "numeric", "difficulty": 2, "prompt": "A sensor's Norton equivalent is 2 mA in parallel with 10 kΩ. A voltmeter with 40 kΩ of input resistance is connected across it. What does the meter read, in volts?", "answer": 16, "tol": 0.05, "unit": "V",
+          "hint": "Transform it into a Thévenin equivalent first, or put the two resistances in parallel.",
+          "explanation": "Source transformation gives 2 mA × 10 kΩ = 20 V in series with 10 kΩ. The meter sees 20 × 40 / (10 + 40) = 16 V. Equivalently, 2 mA × (10 kΩ ∥ 40 kΩ) = 2 mA × 8 kΩ = 16 V." },
+        { "id": "t9", "phase": "transfer", "type": "simTarget", "difficulty": 3, "prompt": "Set V1 so that the most power RL could ever draw is exactly 4 W. Then set RL so that it draws that maximum.",
+          "conditions": [
+            { "output": "Pmax", "target": 4, "tol": 0.03, "label": "the maximum available power is 4 W" },
+            { "output": "on_RL", "target": 1, "label": "RL is connected" },
+            { "output": "eff", "min": 0.999, "label": "RL draws the maximum" }
+          ],
+          "hint": "P_max = V_th² / (4·R_th) with R_th = 4 Ω. V_th is one third of V1 here.",
+          "explanation": "4 = V_th² / 16 needs V_th = 8 V, and V_th = V1 × 3 / 9, so V1 = 24 V. The load must match R_th = 4 Ω." }
+      ]
+    },
+    "stardelta": {
+      "explain": "Three resistors joined in a triangle between terminals a, b and c (a delta, Δ) can be replaced by three resistors meeting at a common centre (a star, Y) without changing anything measured at the terminals. The star resistor at a terminal is the product of the two delta resistors touching that terminal, divided by the sum of all three: R_a = R_ab·R_ca / (R_ab + R_bc + R_ca).\n\nThe conversion simplifies networks such as bridges, where no two resistors are purely in series or in parallel. On the left is a fixed delta. The star on the right is yours to adjust: terminal x matches a, y matches b, and z matches c.",
+      "altExplain": "Check a conversion by measuring between two terminals with the third left unconnected. In the delta you see one resistor in parallel with the other two in series. In the star you see two arms in series. If all three pairwise readings agree, nothing outside can tell the two networks apart.",
+      "sim": { "type": "circuit", "title": "A fixed delta and an adjustable star", "config": {
+        "nodes": {
+          "a": { "at": [0, 0], "labelAt": "nw" },
+          "b": { "at": [2.4, 0], "labelAt": "ne" },
+          "c": { "at": [1.2, 2], "labelAt": "s" },
+          "x": { "at": [4, 0], "labelAt": "nw" },
+          "y": { "at": [6.4, 0], "labelAt": "ne" },
+          "z": { "at": [5.2, 2], "labelAt": "s" },
+          "n": { "at": [5.2, 0.9], "label": false }
+        },
+        "elements": [
+          { "id": "Rab", "type": "R", "a": "a", "b": "b", "value": 6 },
+          { "id": "Rbc", "type": "R", "a": "b", "b": "c", "value": 9, "labelFlip": true },
+          { "id": "Rca", "type": "R", "a": "c", "b": "a", "value": 3, "labelFlip": true },
+          { "id": "Ra", "type": "R", "a": "x", "b": "n", "value": 5, "labelFlip": true },
+          { "id": "Rb", "type": "R", "a": "y", "b": "n", "value": 5, "labelFlip": true },
+          { "id": "Rc", "type": "R", "a": "z", "b": "n", "value": 5 }
+        ],
+        "adjust": [
+          { "id": "Ra", "min": 0.5, "max": 10, "step": 0.5 },
+          { "id": "Rb", "min": 0.5, "max": 10, "step": 0.5 },
+          { "id": "Rc", "min": 0.5, "max": 10, "step": 0.5 }
+        ],
+        "show": { "nodeVoltages": false, "currents": false, "nodeNames": true },
+        "req": [
+          { "name": "dAB", "a": "a", "b": "b", "label": "delta, a to b" },
+          { "name": "yXY", "a": "x", "b": "y", "label": "star, x to y" },
+          { "name": "dBC", "a": "b", "b": "c", "label": "delta, b to c" },
+          { "name": "yYZ", "a": "y", "b": "z", "label": "star, y to z" },
+          { "name": "dCA", "a": "c", "b": "a", "label": "delta, c to a" },
+          { "name": "yZX", "a": "z", "b": "x", "label": "star, z to x" }
+        ],
+        "readouts": [
+          { "name": "mAB", "expr": "yXY - dAB", "show": false },
+          { "name": "mBC", "expr": "yYZ - dBC", "show": false },
+          { "name": "mCA", "expr": "yZX - dCA", "show": false }
+        ],
+        "checks": [
+          { "output": "dAB", "expect": 4 },
+          { "output": "dBC", "expect": 4.5 },
+          { "output": "dCA", "expect": 2.5 },
+          { "output": "mAB", "expect": 0, "set": { "Ra": 1, "Rb": 3, "Rc": 1.5 } },
+          { "output": "mBC", "expect": 0, "set": { "Ra": 1, "Rb": 3, "Rc": 1.5 } },
+          { "output": "mCA", "expect": 0, "set": { "Ra": 1, "Rb": 3, "Rc": 1.5 } }
+        ]
+      } },
+      "explore": [
+        { "prompt": "Change one star resistor at a time and watch which pairwise resistances move. Each arm sits in two of the three pairs.",
+          "goals": [
+            { "output": "mAB", "target": 0, "tol": 0.01, "label": "Make the star's x–y resistance equal the delta's a–b resistance" },
+            { "output": "mBC", "target": 0, "tol": 0.01, "label": "Make the star's y–z resistance equal the delta's b–c resistance" }
+          ] }
+      ],
+      "items": [
+        { "id": "d1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "When a resistance is measured between terminals x and y of the star, which resistors carry current?",
+          "options": [
+            { "text": "Ra and Rb, in series", "correct": true },
+            { "text": "Ra, Rb and Rc, in series", "misconception": "unused arm counted", "feedback": "Rc's far end, z, is not connected to anything during this measurement." },
+            { "text": "Rc only", "misconception": "arm opposite the terminals counted", "feedback": "The current enters at x and leaves at y, so it must pass through the arms at x and y." }
+          ],
+          "hint": "Trace the path from x to y through the centre.",
+          "explanation": "Current goes from x through Ra to the centre, then through Rb to y. Rc hangs off the centre with z unconnected, so it carries nothing." },
+        { "id": "d2", "phase": "predict", "type": "choice", "difficulty": 2, "prompt": "All three delta resistors equal R. Each resistor of the equivalent star equals:",
+          "options": [
+            { "text": "R / 3", "correct": true },
+            { "text": "3R", "misconception": "star–delta formula inverted", "feedback": "That is the star-to-delta direction. A star of R/3 arms gives a delta of R." },
+            { "text": "R", "misconception": "conversion taken to keep values", "feedback": "Compare a pair: the delta gives R ∥ 2R = 2R/3, so each star arm must be R/3." }
+          ],
+          "hint": "Use R_a = R_ab·R_ca / (R_ab + R_bc + R_ca) with all three equal.",
+          "explanation": "R · R / 3R = R / 3. Check: between two terminals the star gives 2R/3, and the delta gives R ∥ 2R = 2R/3." },
+        { "id": "d3", "phase": "apply", "type": "numeric", "difficulty": 1, "prompt": "Convert this delta (R_ab = 6 Ω, R_bc = 9 Ω, R_ca = 3 Ω) to a star. What is the star resistor at terminal b?", "answer": 3, "tol": 0.01, "unit": "Ω",
+          "hint": "Multiply the two delta resistors that touch b, then divide by the sum of all three.", "explanation": "R_b = R_ab · R_bc / (R_ab + R_bc + R_ca) = 6 × 9 / 18 = 3 Ω." },
+        { "id": "d4", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "Convert a star with R_a = 2 Ω, R_b = 3 Ω and R_c = 6 Ω to an equivalent delta. What is the delta resistor between a and b?", "answer": 6, "tol": 0.01, "unit": "Ω",
+          "hint": "R_ab = (R_a·R_b + R_b·R_c + R_c·R_a) / R_c.", "explanation": "(2·3 + 3·6 + 6·2) / 6 = 36 / 6 = 6 Ω. The divisor is the star arm opposite the pair." },
+        { "id": "d5", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "Why does an unbalanced bridge network need a star–delta conversion before its resistance can be found?",
+          "options": [
+            { "text": "No two of its resistors are purely in series or purely in parallel", "correct": true },
+            { "text": "It has too many resistors for series and parallel rules", "misconception": "difficulty judged by resistor count", "feedback": "Long ladders of many resistors reduce fine. What matters is how they connect." },
+            { "text": "Its resistors have different values", "misconception": "difficulty judged by values", "feedback": "Series and parallel rules work for any values." }
+          ],
+          "hint": "Look at the middle resistor of the bridge.",
+          "explanation": "Series needs the same current through both parts; parallel needs the same two end nodes. The bridge resistor breaks both patterns, so one triangle is converted to a star to open the network up." },
+        { "id": "d6", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "Set Ra, Rb and Rc so that the star is equivalent to the delta between every pair of terminals.",
+          "conditions": [
+            { "output": "mAB", "target": 0, "tol": 0.01, "label": "x–y matches a–b" },
+            { "output": "mBC", "target": 0, "tol": 0.01, "label": "y–z matches b–c" },
+            { "output": "mCA", "target": 0, "tol": 0.01, "label": "z–x matches c–a" }
+          ],
+          "hint": "Use the conversion formula for each arm. The sum of the delta resistors is 18 Ω.",
+          "explanation": "R_a = 6 × 3 / 18 = 1 Ω, R_b = 6 × 9 / 18 = 3 Ω, R_c = 9 × 3 / 18 = 1.5 Ω. The pairs then read 4, 4.5 and 2.5 Ω on both sides." },
+        { "id": "d7", "phase": "transfer", "type": "numeric", "difficulty": 2, "prompt": "Three 30 Ω resistors connected in delta are converted to a star. What resistance does the star show between any two of its terminals?", "answer": 20, "tol": 0.01, "unit": "Ω",
+          "hint": "Each star arm is one third of the delta resistor.", "explanation": "Each arm is 30 / 3 = 10 Ω, and two arms in series give 20 Ω. The delta agrees: 30 ∥ 60 = 20 Ω." },
+        { "id": "d8", "phase": "transfer", "type": "numeric", "difficulty": 3, "prompt": "Five resistors form a bridge between terminals A and B: A–C 6 Ω, A–D 3 Ω, C–D 9 Ω, C–B 5 Ω and D–B 6.5 Ω. What is the resistance between A and B?", "answer": 5, "tol": 0.01, "unit": "Ω",
+          "hint": "Convert the delta A–C–D into a star first.",
+          "explanation": "The delta A–C–D (6, 9, 3 Ω) becomes a star with arms 1 Ω at A, 3 Ω at C and 1.5 Ω at D. From the centre, the path through C to B is 3 + 5 = 8 Ω and through D to B is 1.5 + 6.5 = 8 Ω. They are in parallel (4 Ω), plus the 1 Ω arm at A: 5 Ω." }
+      ]
+    },
+    "gates": {
+      "explain": "A logic gate turns binary inputs into a binary output. AND gives 1 only when every input is 1. OR gives 1 when any input is 1. XOR gives 1 when an odd number of inputs are 1. NOT inverts. NAND, NOR and XNOR are AND, OR and XOR followed by NOT, drawn with a small circle at the output.\n\nDe Morgan's laws link them: NOT(A AND B) = (NOT A) OR (NOT B), and NOT(A OR B) = (NOT A) AND (NOT B). A truth table lists the output for every input combination, so two circuits are equivalent exactly when their truth tables match.",
+      "altExplain": "Read AND as 'all', OR as 'any', XOR as 'differ'. A small circle flips the answer. De Morgan's laws say that pushing a circle through a gate swaps AND with OR and puts circles on the other side.",
+      "sim": { "type": "logic", "title": "Three gates you can change", "config": {
+        "inputs": [{ "name": "A", "row": 0 }, { "name": "B", "row": 1 }],
+        "gates": [
+          { "id": "g1", "type": "AND", "in": ["A", "B"], "col": 1, "row": 0 },
+          { "id": "g2", "type": "AND", "in": ["A", "B"], "col": 1, "row": 1 },
+          { "id": "g3", "type": "OR", "in": ["g1", "g2"], "col": 2, "row": 0.5 }
+        ],
+        "outputs": [{ "name": "Y", "from": "g3", "row": 0.5 }],
+        "editable": [
+          { "id": "g1", "types": ["AND", "OR", "NAND", "NOR"] },
+          { "id": "g2", "types": ["AND", "OR", "NAND", "NOR"] },
+          { "id": "g3", "types": ["AND", "OR", "NAND", "NOR"] }
+        ],
+        "targets": [
+          { "name": "isNAND", "output": "Y", "expr": "!(A & B)" },
+          { "name": "isXOR", "output": "Y", "expr": "A ^ B" },
+          { "name": "isXNOR", "output": "Y", "expr": "!(A ^ B)" }
+        ]
+      } },
+      "explore": [
+        { "prompt": "Switch the inputs and follow the highlighted wires: a highlighted wire carries 1. Then change a gate and watch the truth table update.",
+          "goals": [
+            { "output": "Y", "target": 1, "label": "Find inputs that make Y = 1" },
+            { "output": "isNAND", "target": 1, "label": "Change gates so that Y = NOT (A AND B) for every input" }
+          ] }
+      ],
+      "items": [
+        { "id": "l1", "phase": "predict", "type": "choice", "difficulty": 1, "prompt": "When is the output of a two-input NAND gate 0?",
+          "options": [
+            { "text": "When both inputs are 1", "correct": true },
+            { "text": "When either input is 0", "misconception": "NAND read as AND", "feedback": "That describes when AND gives 0. NAND inverts AND." },
+            { "text": "When both inputs are 0", "misconception": "NAND confused with OR", "feedback": "With both inputs 0, AND gives 0, so NAND gives 1." }
+          ],
+          "hint": "NAND is AND followed by NOT.",
+          "explanation": "AND gives 1 only for inputs 1, 1. NAND inverts that, so it gives 0 only for inputs 1, 1." },
+        { "id": "l2", "phase": "predict", "type": "choice", "difficulty": 2, "prompt": "Which single gate behaves exactly like an OR gate whose two inputs are each inverted first?",
+          "options": [
+            { "text": "NAND", "correct": true },
+            { "text": "NOR", "misconception": "De Morgan applied to the wrong gate", "feedback": "NOR is NOT(A OR B), which equals (NOT A) AND (NOT B)." },
+            { "text": "AND", "misconception": "inversions taken to cancel", "feedback": "The inputs are inverted but the output is not, so nothing cancels." }
+          ],
+          "hint": "Write it out: (NOT A) OR (NOT B).",
+          "explanation": "De Morgan: (NOT A) OR (NOT B) = NOT(A AND B), which is NAND. Check one row: A = B = 1 gives 0 OR 0 = 0, matching NAND." },
+        { "id": "l3", "phase": "apply", "type": "choice", "difficulty": 1, "prompt": "A = 1 and B = 0. What is (A XOR B) AND A?",
+          "options": [
+            { "text": "1", "correct": true },
+            { "text": "0", "misconception": "XOR read as AND", "feedback": "XOR gives 1 when the inputs differ, and here they do." }
+          ],
+          "hint": "Work out A XOR B first.", "explanation": "A XOR B = 1 because the inputs differ. Then 1 AND A = 1 AND 1 = 1." },
+        { "id": "l4", "phase": "apply", "type": "numeric", "difficulty": 2, "prompt": "Y = NOT(A AND B) OR C. For how many of the 8 combinations of A, B and C is Y = 0?", "answer": 1, "tol": 0,
+          "hint": "An OR is 0 only when both of its inputs are 0.",
+          "explanation": "Y = 0 needs NOT(A AND B) = 0 and C = 0. The first needs A = B = 1. So only A = 1, B = 1, C = 0 gives Y = 0: one combination." },
+        { "id": "l5", "phase": "transfer", "type": "choice", "difficulty": 1, "prompt": "A hallway light has a switch at each end. Flipping either switch changes the light from off to on or from on to off. Taking switch up as 1, which gate describes the light?",
+          "options": [
+            { "text": "XOR (or XNOR, depending on how the wiring starts)", "correct": true },
+            { "text": "AND", "misconception": "AND used for 'both switches matter'", "feedback": "With AND, flipping one switch while the other is down does nothing." },
+            { "text": "OR", "misconception": "OR used for 'either switch works'", "feedback": "With OR, once one switch is up, the other cannot turn the light off." }
+          ],
+          "hint": "Flipping one input must always flip the output.",
+          "explanation": "Only XOR and XNOR change their output whenever any single input changes. Which of the two depends on whether the light is on or off with both switches down." },
+        { "id": "l6", "phase": "transfer", "type": "simTarget", "difficulty": 2, "prompt": "Using only AND, OR, NAND and NOR, choose the three gate types so that Y equals A XOR B (1 when exactly one input is 1) for every input.",
+          "conditions": [{ "output": "isXOR", "target": 1, "label": "Y matches A XOR B in every row of the truth table" }],
+          "hint": "XOR is 'at least one is 1' AND 'not both are 1'.",
+          "explanation": "g1 = OR, g2 = NAND, g3 = AND gives (A OR B) AND NOT(A AND B), which is 1 exactly when one input is 1. Other answers also work, such as g1 = AND, g2 = NOR, g3 = NOR." },
+        { "id": "l7", "phase": "transfer", "type": "choice", "difficulty": 2, "prompt": "A press may run only when guard A and guard B are both closed; each guard gives 1 when closed. Only OR gates and NOT gates are available. Which circuit gives 1 exactly when the press may run?",
+          "options": [
+            { "text": "Invert A and B, OR them, then invert the result", "correct": true },
+            { "text": "OR A and B, then invert the result", "misconception": "AND built as NOR", "feedback": "That is NOR: it gives 1 only when both guards are open." },
+            { "text": "Invert A and B, then OR them", "misconception": "missing the final inversion", "feedback": "That is NAND: it gives 1 whenever at least one guard is open." }
+          ],
+          "hint": "De Morgan: A AND B = NOT((NOT A) OR (NOT B)).",
+          "explanation": "NOT((NOT A) OR (NOT B)) = A AND B by De Morgan's law, so the press runs only with both guards closed." },
+        { "id": "l8", "phase": "transfer", "type": "simTarget", "difficulty": 3, "prompt": "Now make Y equal A XNOR B (1 when the two inputs are equal), still using only AND, OR, NAND and NOR.",
+          "conditions": [{ "output": "isXNOR", "target": 1, "label": "Y matches A XNOR B in every row of the truth table" }],
+          "hint": "Equal inputs means 'both 1' OR 'both 0'.",
+          "explanation": "g1 = AND, g2 = NOR, g3 = OR gives (A AND B) OR NOT(A OR B): 1 when both are 1 or both are 0. Another answer is g1 = NAND, g2 = OR, g3 = NAND." }
+      ]
+    }
+  }
+}

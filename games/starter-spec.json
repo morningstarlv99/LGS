@@ -1,0 +1,613 @@
+{
+  "meta": {
+    "id": "lgs-starter",
+    "title": "Everyday maths",
+    "engineVersion": "0.4",
+    "generated": "2026-12-27",
+    "sources": [
+      {
+        "id": "notes",
+        "title": "starter-notes.md"
+      }
+    ],
+    "gaps": [
+      "Reading a point off a graph.",
+      "Probabilities written as decimals between 0 and 1."
+    ]
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Rates",
+      "summary": "How one quantity changes with another.",
+      "levels": [
+        "fares",
+        "speed"
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Chance and logic",
+      "levels": [
+        "successes",
+        "hallway"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "fares",
+      "name": "Fixed cost plus a rate",
+      "summary": "Why a taxi fare is a straight line, and what its start and slope mean.",
+      "tier": "T2",
+      "provenance": "stated",
+      "source": {
+        "doc": "Everyday maths notes",
+        "loc": "section 1"
+      },
+      "prereqs": []
+    },
+    {
+      "id": "speed",
+      "name": "Average speed",
+      "summary": "Total distance over total time, and the tempting shortcut that fails.",
+      "tier": "T4",
+      "provenance": "stated",
+      "source": {
+        "doc": "Everyday maths notes",
+        "loc": "section 4"
+      },
+      "prereqs": [
+        "fares"
+      ]
+    },
+    {
+      "id": "successes",
+      "name": "Counting successes",
+      "summary": "How many tries succeed on average, and how far results stray.",
+      "tier": "T1",
+      "provenance": "stated",
+      "source": {
+        "doc": "Everyday maths notes",
+        "loc": "section 2"
+      },
+      "prereqs": []
+    },
+    {
+      "id": "hallway",
+      "name": "The two-switch light",
+      "summary": "One light, two switches, and the logic that connects them.",
+      "tier": "T1",
+      "provenance": "stated",
+      "source": {
+        "doc": "Everyday maths notes",
+        "loc": "section 3"
+      },
+      "prereqs": []
+    },
+    {
+      "id": "smudged",
+      "name": "Smudged formula",
+      "tier": "T5",
+      "provenance": "stated",
+      "source": {
+        "doc": "Everyday maths notes",
+        "loc": "section 5"
+      },
+      "prereqs": [],
+      "flagReason": "The page is stained and the formula cannot be read, so no level was made from it."
+    }
+  ],
+  "levels": {
+    "fares": {
+      "explain": "A taxi charges a fixed amount to get in, the base, plus a rate for every kilometre. So fare = base + rate × distance.\n\nOn the graph, the base is the height where the line starts, at distance 0. The rate is how much the line climbs for each extra kilometre.",
+      "altExplain": "Think of two separate piles of money. One is paid the moment you sit down and never changes. The other grows by the same amount each kilometre. The fare is both piles together.",
+      "sim": {
+        "type": "paramPlot",
+        "title": "Fare against distance",
+        "config": {
+          "title": "Fare against distance",
+          "expr": "base + rate*x",
+          "x": {
+            "min": 0,
+            "max": 10,
+            "label": "distance (km)"
+          },
+          "y": {
+            "min": 0,
+            "max": 40,
+            "label": "fare"
+          },
+          "params": [
+            {
+              "name": "base",
+              "label": "base",
+              "min": 0,
+              "max": 10,
+              "step": 0.5,
+              "value": 6
+            },
+            {
+              "name": "rate",
+              "label": "rate per km",
+              "min": 0,
+              "max": 4,
+              "step": 0.5,
+              "value": 1
+            }
+          ],
+          "reference": "base + rate*x",
+          "referenceValues": {
+            "base": 3,
+            "rate": 2
+          },
+          "readouts": [
+            {
+              "name": "five",
+              "label": "fare for 5 km",
+              "expr": "base + rate*5"
+            }
+          ],
+          "checks": [
+            {
+              "scope": {
+                "base": 3,
+                "rate": 2,
+                "x": 5
+              },
+              "expect": 13
+            }
+          ]
+        }
+      },
+      "explore": [
+        {
+          "prompt": "The dashed line is the taxi from the notes. Move the sliders until your line lies on top of it.",
+          "goals": [
+            {
+              "output": "base",
+              "target": 3,
+              "tol": 0.01,
+              "label": "Your line starts where the dashed line starts"
+            },
+            {
+              "output": "rate",
+              "target": 2,
+              "tol": 0.01,
+              "label": "Your line climbs as steeply as the dashed line"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "f1",
+          "phase": "predict",
+          "type": "choice",
+          "difficulty": 1,
+          "prompt": "The base goes up and the rate stays the same. What happens to the line?",
+          "hint": "Which part of the fare do you pay before moving at all?",
+          "options": [
+            {
+              "text": "It moves up without getting steeper",
+              "correct": true
+            },
+            {
+              "text": "It gets steeper",
+              "misconception": "base mistaken for rate",
+              "feedback": "Steepness is what each extra kilometre costs, and that has not changed."
+            },
+            {
+              "text": "It starts in the same place and climbs faster",
+              "misconception": "base mistaken for rate",
+              "feedback": "The start of the line is the base, and the base went up."
+            }
+          ],
+          "explanation": "Every ride costs the same extra amount, whatever its length, so the whole line moves up. Its steepness is the rate, which did not change."
+        },
+        {
+          "id": "f2",
+          "phase": "apply",
+          "type": "numeric",
+          "difficulty": 1,
+          "prompt": "The base is 4 and the rate is 1.5 per km. What does a 6 km ride cost?",
+          "answer": 13,
+          "tol": 0.001,
+          "hint": "Work out the distance part first, then add the base.",
+          "explanation": "4 + 1.5 × 6 = 4 + 9 = 13."
+        },
+        {
+          "id": "f3",
+          "phase": "apply",
+          "type": "simTarget",
+          "difficulty": 2,
+          "prompt": "Set up a taxi with no fixed charge where a 5 km ride costs 15.",
+          "conditions": [
+            {
+              "output": "base",
+              "target": 0,
+              "tol": 0.01,
+              "label": "No fixed charge"
+            },
+            {
+              "output": "five",
+              "target": 15,
+              "tol": 0.01,
+              "label": "5 km costs 15"
+            }
+          ],
+          "hint": "With no base, the whole fare comes from the rate.",
+          "explanation": "With a base of 0 the fare is rate × 5, so the rate must be 3."
+        },
+        {
+          "id": "f4",
+          "phase": "transfer",
+          "type": "numeric",
+          "difficulty": 2,
+          "prompt": "A plumber charged 95 for a 2-hour job and 170 for a 5-hour job, using a fixed call-out charge plus an hourly rate. What is the call-out charge?",
+          "answer": 45,
+          "tol": 0.001,
+          "hint": "The two jobs differ only by the extra hours. What did those cost?",
+          "explanation": "The 3 extra hours cost 170 − 95 = 75, so the rate is 25 per hour. The 2-hour job is 95 = base + 50, so the call-out charge is 45."
+        },
+        {
+          "id": "f5",
+          "phase": "transfer",
+          "type": "choice",
+          "difficulty": 3,
+          "prompt": "Phone plan A costs 10 a month plus 2 per GB. Plan B costs 18 a month plus 1 per GB. When is plan B cheaper?",
+          "hint": "Plan B starts 8 higher. How much does it win back with each GB?",
+          "options": [
+            {
+              "text": "When you use more than 8 GB",
+              "correct": true
+            },
+            {
+              "text": "Always, because its rate is lower",
+              "misconception": "rate compared without the base",
+              "feedback": "At 0 GB plan B costs 18 and plan A costs 10."
+            },
+            {
+              "text": "When you use less than 8 GB",
+              "misconception": "crossing point read backwards",
+              "feedback": "At 1 GB plan A costs 12 and plan B costs 19."
+            }
+          ],
+          "explanation": "Plan B starts 8 higher and gains 1 with every GB. The plans cost the same, 26, at 8 GB. Beyond that plan B is cheaper."
+        }
+      ]
+    },
+    "speed": {
+      "explain": "Average speed is total distance divided by total time.\n\nIt is tempting to average the speeds themselves. That works only when equal time is spent at each speed, because the slower part of a trip usually takes longer and so counts for more.",
+      "altExplain": "Ask what single steady speed would cover the same distance in the same time. That is the average speed, and to find it you only need the two totals.",
+      "items": [
+        {
+          "id": "s1",
+          "phase": "predict",
+          "type": "choice",
+          "difficulty": 1,
+          "prompt": "You cycle to a friend at 10 km/h and come back the same way at 30 km/h. Compared with 20 km/h, your average speed is:",
+          "hint": "On which leg do you spend more time?",
+          "options": [
+            {
+              "text": "Lower",
+              "correct": true
+            },
+            {
+              "text": "Exactly 20 km/h",
+              "misconception": "averaging the speeds",
+              "feedback": "That would need equal time at each speed, but the slow leg takes three times as long."
+            },
+            {
+              "text": "Higher",
+              "feedback": "Most of the time is spent on the slow leg, which pulls the average down."
+            }
+          ],
+          "explanation": "The slow leg takes three times as long, so it counts for more. For 30 km each way, that is 60 km in 3 + 1 = 4 hours, or 15 km/h."
+        },
+        {
+          "id": "s2",
+          "phase": "apply",
+          "type": "numeric",
+          "difficulty": 1,
+          "prompt": "A train covers 150 km in 2 hours, then 90 km in 1 hour. What is its average speed for the whole trip?",
+          "answer": 80,
+          "tol": 0.01,
+          "unit": "km/h",
+          "hint": "Add the distances, add the times, then divide.",
+          "explanation": "240 km in 3 hours is 80 km/h. Averaging the two speeds, 75 and 90, would give 82.5, which is wrong because the times differ."
+        },
+        {
+          "id": "s3",
+          "phase": "transfer",
+          "type": "numeric",
+          "difficulty": 2,
+          "prompt": "You spend 60 on fuel at 2 per litre, and later another 60 at 3 per litre. What did a litre cost you on average?",
+          "answer": 2.4,
+          "tol": 0.001,
+          "hint": "This is total money over total litres. How many litres did each 60 buy?",
+          "explanation": "The first 60 bought 30 litres and the second bought 20. That is 120 for 50 litres, or 2.4 per litre. It is below 2.5 because more litres were bought at the lower price."
+        }
+      ]
+    },
+    "successes": {
+      "explain": "Try something n times, each time with the same chance p of success. On average n × p tries succeed.\n\nEach bar shows how likely one result is. Results near the average are the most likely. Results far from it are possible, but rare.",
+      "altExplain": "Picture a thousand people who each make the same n tries and count their successes. The bars show how those counts pile up: most of the crowd stands near n × p, and few stand far away.",
+      "sim": {
+        "type": "distribution",
+        "title": "Successes in n tries",
+        "config": {
+          "family": "binomial",
+          "values": {
+            "n": 10,
+            "p": 0.5
+          },
+          "paramRanges": {
+            "n": {
+              "label": "tries n",
+              "max": 40
+            },
+            "p": {
+              "label": "chance p",
+              "step": 0.05,
+              "min": 0.05,
+              "max": 0.95
+            }
+          },
+          "interval": {
+            "a": 4,
+            "b": 6
+          },
+          "xLabel": "successes"
+        }
+      },
+      "explore": [
+        {
+          "prompt": "Keep an eye on the tallest bars and make them sit around 8.",
+          "goals": [
+            {
+              "output": "mean",
+              "target": 8,
+              "tol": 0.01,
+              "label": "On average, 8 tries succeed"
+            }
+          ]
+        },
+        {
+          "prompt": "Now set the interval so that it catches almost every result.",
+          "goals": [
+            {
+              "output": "prob",
+              "min": 0.95,
+              "label": "The interval holds at least 95% of the probability"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "c1",
+          "phase": "predict",
+          "type": "choice",
+          "difficulty": 1,
+          "prompt": "You toss a fair coin 10 times. Which result is the most likely?",
+          "hint": "What is n × p here?",
+          "options": [
+            {
+              "text": "Exactly 5 heads",
+              "correct": true
+            },
+            {
+              "text": "Exactly 7 heads",
+              "feedback": "7 is further from the average of 5."
+            },
+            {
+              "text": "They are all equally likely",
+              "misconception": "counts taken as equally likely",
+              "feedback": "Only 1 sequence of tosses gives 10 heads, but 252 give 5 heads."
+            }
+          ],
+          "explanation": "The average is 10 × 0.5 = 5, and 5 heads has the tallest bar. It still happens only about a quarter of the time."
+        },
+        {
+          "id": "c2",
+          "phase": "apply",
+          "type": "numeric",
+          "difficulty": 1,
+          "prompt": "A seed sprouts with probability 0.8. You plant 25. How many sprout on average?",
+          "answer": 20,
+          "tol": 0.001,
+          "hint": "Multiply the number of tries by the chance of each.",
+          "explanation": "25 × 0.8 = 20."
+        },
+        {
+          "id": "c3",
+          "phase": "apply",
+          "type": "numeric",
+          "difficulty": 2,
+          "prompt": "A fair coin is tossed 10 times. What is the probability of 4, 5 or 6 heads? The simulation can help.",
+          "answer": 0.65625,
+          "tol": 0.006,
+          "hint": "Set n = 10 and p = 0.5, then make the interval run from 4 to 6.",
+          "explanation": "P(4 ≤ X ≤ 6) = (210 + 252 + 210) / 1024 ≈ 0.656."
+        },
+        {
+          "id": "c4",
+          "phase": "transfer",
+          "type": "numeric",
+          "difficulty": 2,
+          "prompt": "One lamp in 100 from a factory is faulty. In a box of 50, what is the probability that none are faulty?",
+          "answer": 0.605006,
+          "tol": 0.006,
+          "hint": "All 50 have to work, and each one works with probability 0.99.",
+          "explanation": "0.99 multiplied by itself 50 times is about 0.605. So about 4 boxes in 10 contain at least one faulty lamp."
+        }
+      ]
+    },
+    "hallway": {
+      "explain": "A light is controlled by a switch at each end of a hallway. Flipping either switch changes the light.\n\nWith both switches down the light is off. Flip one and it is on. Flip the other as well and it is off again. So the light is on exactly when the switches differ. This rule is called exclusive or, written XOR.",
+      "altExplain": "Count the switches that are up. If the count is odd, the light is on. If it is even, the light is off. Each flip changes odd to even or even to odd.",
+      "sim": {
+        "type": "logic",
+        "title": "Two switches, one light",
+        "config": {
+          "title": "Two switches and one gate",
+          "inputs": [
+            {
+              "name": "A",
+              "row": 0
+            },
+            {
+              "name": "B",
+              "row": 1
+            }
+          ],
+          "gates": [
+            {
+              "id": "g1",
+              "type": "OR",
+              "in": [
+                "A",
+                "B"
+              ],
+              "col": 1,
+              "row": 0.5
+            }
+          ],
+          "outputs": [
+            {
+              "name": "Light",
+              "from": "g1",
+              "row": 0.5
+            }
+          ],
+          "editable": [
+            {
+              "id": "g1",
+              "label": "1",
+              "types": [
+                "AND",
+                "OR",
+                "NAND",
+                "NOR",
+                "XOR",
+                "XNOR"
+              ]
+            }
+          ],
+          "targets": [
+            {
+              "name": "works",
+              "output": "Light",
+              "expr": "A ^ B",
+              "label": "hallway light",
+              "show": true
+            },
+            {
+              "name": "opposite",
+              "output": "Light",
+              "expr": "!(A ^ B)",
+              "label": "opposite"
+            }
+          ]
+        }
+      },
+      "explore": [
+        {
+          "prompt": "An OR gate nearly works. Find the row of the table where it goes wrong, then choose the gate that gets every row right.",
+          "goals": [
+            {
+              "output": "works",
+              "target": 1,
+              "tol": 0.01,
+              "label": "The light matches the hallway light in every row"
+            }
+          ]
+        }
+      ],
+      "items": [
+        {
+          "id": "h1",
+          "phase": "predict",
+          "type": "choice",
+          "difficulty": 1,
+          "prompt": "Both switches are up. Is the hallway light on?",
+          "hint": "Start with both down, then flip them one at a time.",
+          "options": [
+            {
+              "text": "No, it is off",
+              "correct": true
+            },
+            {
+              "text": "Yes, it is on",
+              "misconception": "XOR taken as OR",
+              "feedback": "That is what OR would do. Here the second flip turns the light off again."
+            }
+          ],
+          "explanation": "The first flip turns the light on and the second turns it off. The switches agree, so the light is off."
+        },
+        {
+          "id": "h2",
+          "phase": "apply",
+          "type": "simTarget",
+          "difficulty": 2,
+          "prompt": "A mistake in the wiring makes the light do the exact opposite in every row. Which gate is that?",
+          "conditions": [
+            {
+              "output": "opposite",
+              "target": 1,
+              "tol": 0.01,
+              "label": "The light is wrong in every row"
+            }
+          ],
+          "hint": "The light must now be on when the switches agree.",
+          "explanation": "XNOR is on when its inputs agree, which is the opposite of XOR in every row."
+        },
+        {
+          "id": "h3",
+          "phase": "apply",
+          "type": "choice",
+          "difficulty": 1,
+          "prompt": "Switch A is up and the light is off. Where is switch B?",
+          "hint": "The light is off when the switches agree.",
+          "options": [
+            {
+              "text": "Up",
+              "correct": true
+            },
+            {
+              "text": "Down",
+              "feedback": "Then the switches would differ and the light would be on."
+            }
+          ],
+          "explanation": "The light is off, so the switches agree. A is up, so B is up too."
+        },
+        {
+          "id": "h4",
+          "phase": "transfer",
+          "type": "choice",
+          "difficulty": 2,
+          "prompt": "A long corridor has five switches for one light, and every flip changes it. The light is off with all five down. Which of these leaves it on?",
+          "hint": "Each flip changes the light. Does an even number of flips change it in the end?",
+          "options": [
+            {
+              "text": "Exactly three switches up",
+              "correct": true
+            },
+            {
+              "text": "Exactly two switches up",
+              "misconception": "XOR taken as OR",
+              "feedback": "Two flips cancel out."
+            },
+            {
+              "text": "Exactly four switches up",
+              "misconception": "XOR taken as OR",
+              "feedback": "Four flips cancel out in pairs."
+            }
+          ],
+          "explanation": "Flips cancel in pairs, so only an odd number of raised switches leaves the light on. This is how a parity check finds a flipped bit in stored data."
+        }
+      ]
+    }
+  }
+}
