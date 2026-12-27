@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.woff2 binary
+*.gif binary
+# built from the specs, so GitHub leaves them out of the language bar
+games/*.html linguist-generated

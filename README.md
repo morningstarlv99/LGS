@@ -2,6 +2,8 @@
 
 Turns study material into a playable, adaptive game: one HTML file with live simulations. A game is described by a JSON spec; the engine checks it and builds the page. No libraries, no server, no internet connection needed to play.
 
+![Sliders change a sine wave until it matches a dashed target, both goals turn green, and a question about it is answered correctly](docs/lgs.gif)
+
 Each level runs **explore → predict → apply → transfer**. Finishing a level is not mastery: that needs a high score and a clean answer to a harder problem in an unfamiliar setting, and it is re-tested after 7 days.
 
 ## Play
